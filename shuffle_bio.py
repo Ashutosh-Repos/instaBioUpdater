@@ -198,21 +198,34 @@ def update_bio_via_web_api(sessionid, username, new_bio, first_name=""):
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
         "X-IG-App-ID": "936619743392459",
         "X-Requested-With": "XMLHttpRequest",
-        "Referer": f"https://www.instagram.com/{username}/"
+        "Referer": "https://www.instagram.com/accounts/edit/"
     })
     session.cookies.set("sessionid", sessionid, domain=".instagram.com")
 
-    # Fetch csrftoken + full name
+    # Step 1: GET accounts/edit page to establish valid session & receive csrftoken cookie
     try:
-        resp = session.get(f"https://www.instagram.com/api/v1/users/web_profile_info/?username={username}")
-        csrftoken = session.cookies.get("csrftoken")
-        if csrftoken:
-            session.headers["X-CSRFToken"] = csrftoken
-        if resp.status_code == 200 and not first_name:
-            first_name = resp.json().get("data", {}).get("user", {}).get("full_name", "")
+        session.get("https://www.instagram.com/accounts/edit/")
     except Exception:
         pass
 
+    # Step 2: Extract csrftoken cookie
+    csrftoken = session.cookies.get("csrftoken")
+    if not csrftoken:
+        # Fallback: try web_profile_info
+        try:
+            resp = session.get(f"https://www.instagram.com/api/v1/users/web_profile_info/?username={username}")
+            csrftoken = session.cookies.get("csrftoken")
+            if resp.status_code == 200 and not first_name:
+                first_name = resp.json().get("data", {}).get("user", {}).get("full_name", "")
+        except Exception:
+            pass
+
+    if csrftoken:
+        session.headers["X-CSRFToken"] = csrftoken
+    else:
+        print("⚠️ Warning: csrftoken cookie not found before POST request.")
+
+    # Step 3: POST biography update
     payload = {
         "first_name": first_name,
         "username": username,
