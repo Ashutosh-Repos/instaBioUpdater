@@ -1,0 +1,23 @@
+# Environment & Secrets (NEVER COMMIT TO GIT)
+.env
+.env.*
+!.env.example
+session.json
+*.json
+!bio_lines.json
+*.b64
+*.session
+
+# Python virtual environment & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
