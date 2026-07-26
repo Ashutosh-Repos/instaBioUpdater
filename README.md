@@ -125,13 +125,17 @@ Yes! You can complete the entire setup using **only your smartphone** (Android o
 
 ### Step 3: Format Secret Directly on Mobile (No Python Required!)
 
-Wrap your copied `sessionid` string into this simple JSON snippet on your phone:
+💡 **Why Python is NOT needed for Mobile Users**: Our code engine (`shuffle_bio.py`) automatically parses raw JSON strings directly! You **do NOT need a computer or Python** to generate a token.
+
+Simply wrap your copied `sessionid` string into this JSON snippet right on your phone:
 
 ```json
 {"cookies": {"sessionid": "PASTE_YOUR_SESSIONID_COOKIE_HERE"}}
 ```
 
 *(Replace `PASTE_YOUR_SESSIONID_COOKIE_HERE` with your actual copied `sessionid` cookie)*
+
+> 🌐 **Alternative (GitHub Codespaces)**: If you still prefer running Python on your phone, GitHub includes a free cloud browser terminal (**Codespaces**). Simply tap **`< Code >`** ➔ **Codespaces** ➔ **Create codespace on main** on GitHub in your phone browser to run `python session_generator.py` for free!
 
 ---
 
