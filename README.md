@@ -11,16 +11,21 @@ Most Instagram automation tools require saving your raw account password, which 
 **This Auto-Shuffler is different**:
 - 🔐 **Passwordless & 2FA Safe**: Uses pre-authenticated browser session cookies (`sessionid`) converted into an encrypted secret. No passwords are stored or transmitted anywhere.
 - ⚡ **Dual API Engine**: Built with fallback logic (Mobile API + Web API with dynamic CSRF token acquisition) for 100% reliable bio updates.
+- 📱 **100% Mobile Compatible**: Can be set up completely from a mobile phone (Android / iOS) without needing a laptop or running Python locally!
 - 🔄 **Smart Rotation**: Ensures your new bio is never identical to your current bio.
 - ⏰ **100% Automated**: Runs on a daily schedule using GitHub Actions.
 
 ---
 
-## 🚀 Complete Step-by-Step Setup Guide
+## 🚀 Step-by-Step Setup Guide
 
-Follow this guide to deploy your own automated bio shuffler in under 5 minutes.
+Choose your preferred setup method:
+- **[Method A: Desktop Setup (Mac / Windows / Linux)](#-method-a-desktop-setup-computer)**
+- **[Method B: Mobile Setup (Android & iOS — No Computer Required!)](#-method-b-mobile-setup-phone-only--no-computer-needed)**
 
 ---
+
+## 💻 Method A: Desktop Setup (Computer)
 
 ### Step 1: Fork This Repository
 
@@ -43,65 +48,111 @@ Follow this guide to deploy your own automated bio shuffler in under 5 minutes.
 4. Locate the row named **`sessionid`**.
 5. Double-click the **Value** column and copy the full string (e.g., `13984265580%3Ayj3QkjCT...`).
 
-> ⚠️ **Security Warning**: Your `sessionid` gives access to your Instagram account. Never share it publicly or commit it into code files.
+---
+
+### Step 3: Generate Base64 Secret
+
+Run the interactive session generator tool locally:
+
+**macOS / Linux**:
+```bash
+git clone https://github.com/YOUR_USERNAME/instaBioUpdater.git
+cd instaBioUpdater
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python session_generator.py
+```
+
+**Windows (PowerShell)**:
+```powershell
+git clone https://github.com/YOUR_USERNAME/instaBioUpdater.git
+cd instaBioUpdater
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python session_generator.py
+```
+
+Paste your `sessionid` cookie when prompted, and copy the Base64 output.
 
 ---
 
-### Step 3: Generate Your Base64 Session Secret
+### Step 4: Configure GitHub Secrets
 
-You can generate the Base64 session string either **locally on your machine** or using Python.
-
-#### Option A: Run Locally via Python
-
-1. Open Terminal (macOS) or Command Prompt / PowerShell (Windows).
-2. Clone your repository and install dependencies:
-
-   **macOS / Linux**:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/instaBioUpdater.git
-   cd instaBioUpdater
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-
-   **Windows (PowerShell)**:
-   ```powershell
-   git clone https://github.com/YOUR_USERNAME/instaBioUpdater.git
-   cd instaBioUpdater
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-
-3. Run the session generator tool:
-   ```bash
-   python session_generator.py
-   ```
-4. Paste your `sessionid` cookie value when prompted.
-5. Copy the generated single-line Base64 secret output.
-
----
-
-### Step 4: Configure GitHub Repository Secrets
-
-1. Go to your repository on GitHub.
-2. Navigate to: **Settings** ➔ **Secrets and variables** (in left sidebar) ➔ **Actions**.
-3. Click **New repository secret** and add two secrets:
+1. On your GitHub repo, go to **Settings** ➔ **Secrets and variables** ➔ **Actions**.
+2. Click **New repository secret** and add:
 
 | Secret Name | Value |
 |-------------|-------|
 | `IG_USERNAME` | Your Instagram username (e.g. `your_username`) |
-| `IG_SESSION_SETTINGS` | Paste the Base64 secret string generated in Step 3 |
+| `IG_SESSION_SETTINGS` | Paste the Base64 secret string from Step 3 |
 
 ---
 
-### Step 5: Test & Enable GitHub Actions
+### Step 5: Run Workflow
 
-1. Click the **Actions** tab at the top of your GitHub repository.
-2. On the left menu under *All workflows*, click **Instagram Bio Auto-Shuffler**.
-3. Click **Run workflow** ➔ **Run workflow** (green button).
-4. Watch the run complete with a green checkmark! 🎉 Check your Instagram profile to see your updated bio.
+1. Go to the **Actions** tab on GitHub.
+2. Click **Instagram Bio Auto-Shuffler** ➔ **Run workflow** ➔ **Run workflow**.
+
+---
+
+## 📱 Method B: Mobile Setup (Phone Only — No Computer Needed!)
+
+Yes! You can complete the entire setup using **only your smartphone** (Android or iPhone) without running any code or installing Python.
+
+### Step 1: Fork the Repository on Mobile
+
+1. Open [GitHub.com](https://github.com) in Chrome or Safari on your phone.
+2. Log into your GitHub account.
+3. Open this repository page and tap **Fork** at the top ➔ tap **Create fork**.
+
+---
+
+### Step 2: Extract Your `sessionid` Cookie on Mobile
+
+#### On Android:
+1. Download **Kiwi Browser** or **Yandex Browser** from Google Play Store (these browsers support Chrome extensions and DevTools on mobile).
+2. Install the **Cookie Editor** extension from Chrome Web Store in Kiwi Browser.
+3. Open `instagram.com` in Kiwi Browser and log into your account.
+4. Tap Kiwi's 3-dot menu ➔ tap **Cookie Editor** ➔ find `sessionid` ➔ copy its Value string.
+
+#### On iPhone / iPad:
+1. Open Safari or Chrome on your phone, log into `instagram.com`.
+2. Use a mobile browser developer tool / extension (such as *Inspect Browser* or *Web Inspector* on iOS App Store) to copy the `sessionid` cookie value.
+
+---
+
+### Step 3: Format Secret Directly on Mobile (No Python Required!)
+
+Wrap your copied `sessionid` string into this simple JSON snippet on your phone:
+
+```json
+{"cookies": {"sessionid": "PASTE_YOUR_SESSIONID_COOKIE_HERE"}}
+```
+
+*(Replace `PASTE_YOUR_SESSIONID_COOKIE_HERE` with your actual copied `sessionid` cookie)*
+
+---
+
+### Step 4: Add Secrets on GitHub Mobile
+
+1. Open your forked repo in your phone's web browser.
+2. Enable **Desktop site** mode in your phone browser settings.
+3. Tap **Settings** ➔ **Secrets and variables** ➔ **Actions**.
+4. Add two Secrets:
+   - **Secret 1**: Name: `IG_USERNAME` | Value: `your_instagram_username`
+   - **Secret 2**: Name: `IG_SESSION_SETTINGS` | Value: Paste the JSON snippet from Step 3
+
+---
+
+### Step 5: Trigger Workflow on Mobile
+
+1. Tap the **Actions** tab at the top of your GitHub repo page.
+2. Select **Instagram Bio Auto-Shuffler**.
+3. Tap **Run workflow** ➔ **Run workflow**.
+
+🎉 Done! GitHub Actions will now automatically update your Instagram bio every day on schedule!
 
 ---
 
@@ -109,29 +160,29 @@ You can generate the Base64 session string either **locally on your machine** or
 
 By default, the shuffler runs every day at **09:00 UTC (2:30 PM IST)**. 
 
-To change how often or when your bio updates, edit `.github/workflows/shuffle.yml` on line 6:
+To change the schedule, edit `.github/workflows/shuffle.yml` line 6:
 
 ```yaml
 on:
   schedule:
-    - cron: '0 9 * * *'  # Change this CRON schedule
+    - cron: '0 9 * * *'  # Change CRON schedule
 ```
 
-### Popular CRON Schedule Examples:
+### CRON Schedule Cheat Sheet:
 
 | Frequency | CRON Expression | Notes |
 |-----------|-----------------|-------|
 | **Once a day at 2:30 PM IST** | `'0 9 * * *'` | Default (09:00 UTC) |
 | **Once a day at 9:00 AM IST** | `'30 3 * * *'` | 03:30 UTC |
 | **Once a day at 9:00 PM IST** | `'30 15 * * *'` | 15:30 UTC |
-| **Twice a day (Every 12 hours)** | `'0 */12 * * *'` | Runs every 12 hours |
-| **Every 6 hours (4x daily)** | `'0 */6 * * *'` | Runs every 6 hours |
+| **Twice a day (Every 12 hours)** | `'0 */12 * * *'` | Every 12 hours |
+| **Every 6 hours (4x daily)** | `'0 */6 * * *'` | Every 6 hours |
 
 ---
 
 ## 🎨 Customizing Bio Quotes
 
-All quotes are stored cleanly in `bio_lines.json`. You can add, edit, or categorize quotes as you like:
+All quotes are stored cleanly in `bio_lines.json`. You can edit this file directly on GitHub or locally:
 
 ```json
 {
@@ -179,7 +230,7 @@ All quotes are stored cleanly in `bio_lines.json`. You can add, edit, or categor
 
 <details>
 <summary><b>Q: How long does a session cookie last?</b></summary>
-Instagram session cookies typically remain valid for several months. If your workflow eventually fails due to an expired session, simply grab a fresh <code>sessionid</code> from your browser, re-run <code>session_generator.py</code>, and update your <code>IG_SESSION_SETTINGS</code> secret in GitHub.
+Instagram session cookies typically remain valid for several months. If your workflow eventually fails due to an expired session, simply grab a fresh <code>sessionid</code> from your browser, update your <code>IG_SESSION_SETTINGS</code> secret in GitHub.
 </details>
 
 <details>
