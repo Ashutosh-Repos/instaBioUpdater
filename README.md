@@ -243,6 +243,6 @@ Yes! Copy <code>.env.example</code> to <code>.env</code>, add your <code>IG_USER
 If you encounter any problems while setting up or using this repository, discover a bug, or have ideas for new features:
 
 - 🐛 **Raise an Issue**: Click on the **[Issues](../../issues)** tab at the top of this repository and open a new issue. Please include details of any error messages you see!
-- 📩 **Contact & Support**: Reach out directly to the maintainer on Instagram: **[@itz_ashutosh.222](https://instagram.com/itz_ashutosh.222)**.
+- 📩 **Contact & Support**: Reach out directly to the maintainer on Instagram: **[@online_code_lab](https://www.instagram.com/online_code_lab/)**.
 - 🔒 **Security Reports**: If you find any potential security or vulnerability issue, please report it via GitHub Issues or contact us immediately.
 - ⭐ **Contributions**: Feel free to submit a Pull Request (PR) if you want to add new quote categories or features!
