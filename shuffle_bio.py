@@ -125,20 +125,31 @@ def init_client():
     session_file = "session.json"
     username = os.getenv("IG_USERNAME", "").lstrip("@").strip()
 
-    # 1. Load session from Base64 env var (GitHub Actions)
+    # 1. Load session from Base64 or JSON env var (GitHub Actions)
     if session_b64:
+        settings_dict = None
+        # Try raw JSON parse first
         try:
-            print("🔑 Found IG_SESSION_SETTINGS. Decoding session...")
-            clean_b64 = session_b64.strip().strip('"').strip("'").replace("\n", "").replace("\r", "").replace(" ", "")
-            missing_padding = len(clean_b64) % 4
-            if missing_padding:
-                clean_b64 += '=' * (4 - missing_padding)
-            
-            settings_dict = json.loads(base64.b64decode(clean_b64).decode("utf-8"))
-            cl.set_settings(settings_dict)
-            print("✅ Session settings injected.")
-        except Exception as e:
-            raise ValueError(f"❌ Failed to decode IG_SESSION_SETTINGS ({type(e).__name__}): {e}")
+            settings_dict = json.loads(session_b64.strip())
+            print("🔑 Found IG_SESSION_SETTINGS (raw JSON format).")
+        except Exception:
+            pass
+
+        # If not raw JSON, try Base64 decoding
+        if not settings_dict:
+            try:
+                print("🔑 Found IG_SESSION_SETTINGS. Decoding Base64 session...")
+                clean_b64 = session_b64.strip().strip('"').strip("'").replace("\n", "").replace("\r", "").replace(" ", "")
+                missing_padding = len(clean_b64) % 4
+                if missing_padding:
+                    clean_b64 += '=' * (4 - missing_padding)
+                
+                settings_dict = json.loads(base64.b64decode(clean_b64).decode("utf-8"))
+            except Exception as e:
+                raise ValueError(f"❌ Failed to decode IG_SESSION_SETTINGS ({type(e).__name__}): {e}")
+
+        cl.set_settings(settings_dict)
+        print("✅ Session settings injected.")
 
     # 2. Load from local session.json
     elif os.path.exists(session_file):
