@@ -145,8 +145,26 @@ def init_client():
                     clean_b64 += '=' * (4 - missing_padding)
                 
                 settings_dict = json.loads(base64.b64decode(clean_b64).decode("utf-8"))
-            except Exception as e:
-                raise ValueError(f"❌ Failed to decode IG_SESSION_SETTINGS ({type(e).__name__}): {e}")
+            except Exception:
+                pass
+
+        # If neither JSON nor Base64, check if it's a raw sessionid cookie string
+        if not settings_dict:
+            raw_cookie = session_b64.strip().strip('"').strip("'")
+            if ":" in raw_cookie or "%3A" in raw_cookie or len(raw_cookie) > 20:
+                print("🔑 Found IG_SESSION_SETTINGS (raw sessionid cookie string).")
+                user_id = raw_cookie.split("%3A")[0] if "%3A" in raw_cookie else raw_cookie.split(":")[0]
+                settings_dict = {
+                    "authorization": "",
+                    "user_id": str(user_id),
+                    "cookies": {
+                        "sessionid": raw_cookie,
+                        "ds_user_id": str(user_id),
+                        "csrftoken": "missing"
+                    }
+                }
+            else:
+                raise ValueError("❌ Invalid IG_SESSION_SETTINGS format. Must be a Base64 string, JSON, or raw sessionid cookie.")
 
         cl.set_settings(settings_dict)
         print("✅ Session settings injected.")

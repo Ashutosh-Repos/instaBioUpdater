@@ -123,34 +123,23 @@ Yes! You can complete the entire setup using **only your smartphone** (Android o
 
 ---
 
-### Step 3: Format Secret Directly on Mobile (No Python Required!)
+### Step 3: Add Secret Directly on GitHub Mobile (Ultra Simple!)
 
-💡 **Why Python is NOT needed for Mobile Users**: Our code engine (`shuffle_bio.py`) automatically parses raw JSON strings directly! You **do NOT need a computer or Python** to generate a token.
-
-Simply wrap your copied `sessionid` string into this JSON snippet right on your phone:
-
-```json
-{"cookies": {"sessionid": "PASTE_YOUR_SESSIONID_COOKIE_HERE"}}
-```
-
-*(Replace `PASTE_YOUR_SESSIONID_COOKIE_HERE` with your actual copied `sessionid` cookie)*
-
-> 🌐 **Alternative (GitHub Codespaces)**: If you still prefer running Python on your phone, GitHub includes a free cloud browser terminal (**Codespaces**). Simply tap **`< Code >`** ➔ **Codespaces** ➔ **Create codespace on main** on GitHub in your phone browser to run `python session_generator.py` for free!
-
----
-
-### Step 4: Add Secrets on GitHub Mobile
+🎉 **No Python or JSON Formatting Needed!**: Our code engine (`shuffle_bio.py`) automatically accepts your raw `sessionid` cookie string directly!
 
 1. Open your forked repo in your phone's web browser.
 2. Enable **Desktop site** mode in your phone browser settings.
 3. Tap **Settings** ➔ **Secrets and variables** ➔ **Actions**.
-4. Add two Secrets:
-   - **Secret 1**: Name: `IG_USERNAME` | Value: `your_instagram_username`
-   - **Secret 2**: Name: `IG_SESSION_SETTINGS` | Value: Paste the JSON snippet from Step 3
+4. Tap **New repository secret** and add two Secrets:
+
+| Secret Name | Value |
+|-------------|-------|
+| `IG_USERNAME` | Your Instagram username (e.g. `your_username`) |
+| `IG_SESSION_SETTINGS` | **Paste your copied `sessionid` cookie string directly!** *(e.g. `13984265580%3Ayj3Q...`)* |
 
 ---
 
-### Step 5: Trigger Workflow on Mobile
+### Step 4: Trigger Workflow on Mobile
 
 1. Tap the **Actions** tab at the top of your GitHub repo page.
 2. Select **Instagram Bio Auto-Shuffler**.
