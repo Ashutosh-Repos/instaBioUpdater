@@ -129,7 +129,11 @@ def init_client():
     if session_b64:
         try:
             print("🔑 Found IG_SESSION_SETTINGS. Decoding session...")
-            clean_b64 = session_b64.strip().replace("\n", "").replace("\r", "")
+            clean_b64 = session_b64.strip().strip('"').strip("'").replace("\n", "").replace("\r", "").replace(" ", "")
+            missing_padding = len(clean_b64) % 4
+            if missing_padding:
+                clean_b64 += '=' * (4 - missing_padding)
+            
             settings_dict = json.loads(base64.b64decode(clean_b64).decode("utf-8"))
             cl.set_settings(settings_dict)
             print("✅ Session settings injected.")
