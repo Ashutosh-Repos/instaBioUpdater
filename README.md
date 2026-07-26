@@ -1,122 +1,137 @@
 # 🌿 Instagram Bio Auto-Shuffler
 
-Automated daily Instagram bio updater built with Python and GitHub Actions. Automatically rotates your Instagram biography line from a curated list of quotes without requiring password logins or risking account security challenges.
+Automated daily Instagram bio rotator powered by Python & GitHub Actions. Automatically updates your Instagram bio quote every day from a customizable library — 100% free, serverless, and passwordless.
 
 ---
 
-## ✨ Features
+## ✨ Why This Project?
 
-- 🔐 **Session Cookie Auth**: Uses browser `sessionid` cookies encoded in Base64—completely bypassing password login blocks (`BadPassword`) and 2FA security checkpoints.
-- ⚡ **100% Reliable Updates**: Dual-api fallback mechanism (Instagram Mobile API + Web API) guarantees bio changes work seamlessly.
-- 🔄 **Smart Non-Repeating Selection**: Reads quotes from `bio_lines.json` and ensures the new quote is never identical to your active bio.
-- ⏰ **Automated GitHub Actions**: Runs daily via CRON schedule without needing a server or continuous running process.
-- 🛡️ **Zero Password Storage**: No passwords saved or sent anywhere.
+Most Instagram automation tools require saving your raw account password, which triggers instant security blocks, 2FA errors, or IP bans (`BadPassword`). 
 
----
-
-## 🛠️ Prerequisites
-
-- **Python 3.9+** installed on your computer.
-- An **Instagram Account**.
-- A **GitHub Account** (to host and run automated scheduled workflows).
+**This Auto-Shuffler is different**:
+- 🔐 **Passwordless & 2FA Safe**: Uses pre-authenticated browser session cookies (`sessionid`) converted into an encrypted secret. No passwords are stored or transmitted anywhere.
+- ⚡ **Dual API Engine**: Built with fallback logic (Mobile API + Web API with dynamic CSRF token acquisition) for 100% reliable bio updates.
+- 🔄 **Smart Rotation**: Ensures your new bio is never identical to your current bio.
+- ⏰ **100% Automated**: Runs on a daily schedule using GitHub Actions.
 
 ---
 
-## 🚀 Setup Guide
+## 🚀 Complete Step-by-Step Setup Guide
 
-### Step 1: Clone & Setup Virtual Environment
-
-```bash
-git clone https://github.com/your-username/instabiochanger.git
-cd instabiochanger
-
-# Create virtual environment
-python3 -m venv .venv
-
-# Activate virtual environment
-# macOS/Linux:
-source .venv/bin/activate
-# Windows (PowerShell):
-# .venv\Scripts\Activate.ps1
-
-# Install dependencies
-pip install -r requirements.txt
-```
+Follow this guide to deploy your own automated bio shuffler in under 5 minutes.
 
 ---
 
-### Step 2: How to Get Your Instagram `sessionid` Cookie
+### Step 1: Fork This Repository
 
-1. Open [Instagram.com](https://www.instagram.com) in your web browser and make sure you are logged in.
+1. Click the **Fork** button at the top-right of this GitHub page.
+2. Select your account and click **Create fork**.
+3. *(Recommended)* Set your repository visibility to **Private** under **Settings** ➔ **General** ➔ **Change repository visibility**.
+
+---
+
+### Step 2: Get Your Instagram `sessionid` Cookie
+
+1. Open [Instagram.com](https://www.instagram.com) in your web browser and ensure you are logged in.
 2. Open Developer Tools:
-   - **Mac**: `Cmd + Option + I` (or Right-click anywhere → **Inspect**)
-   - **Windows/Linux**: `F12` or `Ctrl + Shift + I`
-3. Navigate to the **Application** tab (Chrome/Edge) or **Storage** tab (Firefox).
-4. In the left sidebar, expand **Cookies** → click `https://www.instagram.com`.
-5. Find the row named **`sessionid`**.
-6. Double-click the **Value** column and copy the full text string (e.g. `13984265580%3Ayj3QkjCT...`).
+   - **macOS**: Press `Cmd + Option + I` (or Right-click anywhere ➔ **Inspect**).
+   - **Windows**: Press `F12` or `Ctrl + Shift + I`.
+3. Open the storage section:
+   - **Chrome / Edge / Brave**: Click the **Application** tab ➔ expand **Cookies** ➔ click `https://www.instagram.com`.
+   - **Firefox**: Click the **Storage** tab ➔ expand **Cookies** ➔ click `https://www.instagram.com`.
+   - **Safari**: Open **Storage** tab ➔ **Cookies** ➔ `instagram.com`.
+4. Locate the row named **`sessionid`**.
+5. Double-click the **Value** column and copy the full string (e.g., `13984265580%3Ayj3QkjCT...`).
 
-> ⚠️ **Important Security Note**: Your `sessionid` gives access to your Instagram account. Never share it publicly or commit it to GitHub repository files!
-
----
-
-### Step 3: Generate Base64 Session Secret
-
-Run the session generator script:
-
-```bash
-python session_generator.py
-```
-
-1. When prompted, paste your `sessionid` cookie value.
-2. The script will verify the cookie with Instagram and generate a Base64 encoded secret string.
-3. The Base64 string will be displayed in the terminal output and saved locally to `session.json` and `session_settings.b64` (both git-ignored).
+> ⚠️ **Security Warning**: Your `sessionid` gives access to your Instagram account. Never share it publicly or commit it into code files.
 
 ---
 
-### Step 4: Local Testing
+### Step 3: Generate Your Base64 Session Secret
 
-Copy `.env.example` to `.env`:
+You can generate the Base64 session string either **locally on your machine** or using Python.
 
-```bash
-cp .env.example .env
-```
+#### Option A: Run Locally via Python
 
-Edit `.env` to include your Instagram username and the Base64 session string generated in Step 3:
+1. Open Terminal (macOS) or Command Prompt / PowerShell (Windows).
+2. Clone your repository and install dependencies:
 
-```env
-IG_USERNAME=your_instagram_username
-IG_SESSION_SETTINGS=eyJ1dWlkcyI6...
-```
+   **macOS / Linux**:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/instaBioUpdater.git
+   cd instaBioUpdater
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
 
-Run the engine locally to test updating your bio:
+   **Windows (PowerShell)**:
+   ```powershell
+   git clone https://github.com/YOUR_USERNAME/instaBioUpdater.git
+   cd instaBioUpdater
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
 
-```bash
-python shuffle_bio.py
-```
+3. Run the session generator tool:
+   ```bash
+   python session_generator.py
+   ```
+4. Paste your `sessionid` cookie value when prompted.
+5. Copy the generated single-line Base64 secret output.
 
 ---
 
-### Step 5: Setup GitHub Actions Automation
+### Step 4: Configure GitHub Repository Secrets
 
-To automate bio updates every day:
+1. Go to your repository on GitHub.
+2. Navigate to: **Settings** ➔ **Secrets and variables** (in left sidebar) ➔ **Actions**.
+3. Click **New repository secret** and add two secrets:
 
-1. Push this repository to your GitHub account (make sure it's **Private** or ensure secrets are not committed).
-2. On GitHub, go to your repository:
-   **Settings** ➔ **Secrets and variables** ➔ **Actions**.
-3. Click **New repository secret** and add:
-   - Name: `IG_USERNAME`
-     - Value: `your_instagram_username`
-   - Name: `IG_SESSION_SETTINGS`
-     - Value: *(Paste the Base64 string generated from `session_generator.py`)*
-4. Go to the **Actions** tab in your repository and enable workflows if prompted.
-5. You can test it immediately by selecting **Instagram Bio Auto-Shuffler** ➔ **Run workflow**.
+| Secret Name | Value |
+|-------------|-------|
+| `IG_USERNAME` | Your Instagram username (e.g. `your_username`) |
+| `IG_SESSION_SETTINGS` | Paste the Base64 secret string generated in Step 3 |
+
+---
+
+### Step 5: Test & Enable GitHub Actions
+
+1. Click the **Actions** tab at the top of your GitHub repository.
+2. On the left menu under *All workflows*, click **Instagram Bio Auto-Shuffler**.
+3. Click **Run workflow** ➔ **Run workflow** (green button).
+4. Watch the run complete with a green checkmark! 🎉 Check your Instagram profile to see your updated bio.
+
+---
+
+## ⏰ Customizing the Schedule
+
+By default, the shuffler runs every day at **09:00 UTC (2:30 PM IST)**. 
+
+To change how often or when your bio updates, edit `.github/workflows/shuffle.yml` on line 6:
+
+```yaml
+on:
+  schedule:
+    - cron: '0 9 * * *'  # Change this CRON schedule
+```
+
+### Popular CRON Schedule Examples:
+
+| Frequency | CRON Expression | Notes |
+|-----------|-----------------|-------|
+| **Once a day at 2:30 PM IST** | `'0 9 * * *'` | Default (09:00 UTC) |
+| **Once a day at 9:00 AM IST** | `'30 3 * * *'` | 03:30 UTC |
+| **Once a day at 9:00 PM IST** | `'30 15 * * *'` | 15:30 UTC |
+| **Twice a day (Every 12 hours)** | `'0 */12 * * *'` | Runs every 12 hours |
+| **Every 6 hours (4x daily)** | `'0 */6 * * *'` | Runs every 6 hours |
 
 ---
 
 ## 🎨 Customizing Bio Quotes
 
-Edit `bio_lines.json` to customize your quote collection. Quotes are grouped into categories for clean organization:
+All quotes are stored cleanly in `bio_lines.json`. You can add, edit, or categorize quotes as you like:
 
 ```json
 {
@@ -131,27 +146,48 @@ Edit `bio_lines.json` to customize your quote collection. Quotes are grouped int
 }
 ```
 
-*Note: Instagram bios are limited to 150 characters. Quotes exceeding this length will be automatically truncated.*
+*Note: Instagram bios have a limit of 150 characters. Quotes exceeding 150 characters will be automatically truncated safely.*
 
 ---
 
-## 📁 File Structure
+## 📁 Repository Structure
 
 ```text
 .
-├── .github/workflows/shuffle.yml  # GitHub Actions schedule workflow
-├── bio_lines.json                 # Collection of bio quotes
-├── requirements.txt               # Python package dependencies
-├── session_generator.py           # Interactive tool to convert sessionid cookie to secret
-├── shuffle_bio.py                 # Main bio rotation execution engine
-├── .env.example                   # Template for environment variables
-└── README.md                      # Documentation
+├── .github/workflows/shuffle.yml  # GitHub Actions schedule configuration
+├── bio_lines.json                 # Quotes database (grouped by category)
+├── requirements.txt               # Dependencies (instagrapi, requests, python-dotenv)
+├── session_generator.py           # Helper script to convert sessionid cookie to secret
+├── shuffle_bio.py                 # Core bio rotator engine
+├── .env.example                   # Local environment variable template
+├── .gitignore                     # Protection file (blocks .env, session.json, *.b64)
+└── README.md                      # Complete documentation
 ```
 
 ---
 
-## 🔒 Security Best Practices
+## 🛡️ Security & Privacy
 
-- Do **NOT** commit `.env`, `session.json`, or `*.b64` files. They are automatically included in `.gitignore`.
-- Always store sensitive keys strictly in GitHub Secrets.
-- If your Instagram session expires or you log out of all browser sessions, re-run `python session_generator.py` and update the `IG_SESSION_SETTINGS` secret in GitHub.
+- **No Passwords**: This project does NOT store or request your Instagram password.
+- **Git Protection**: `.env`, `session.json`, and `*.b64` are listed in `.gitignore` to prevent accidental credential commits.
+- **Encrypted Secrets**: GitHub Repository Secrets are encrypted using libsodium hardware-level encryption and masked in build logs.
+- **Sanitized Logging**: Built-in log sanitization redacts sensitive cookies or tokens from error outputs.
+
+---
+
+## ❓ FAQ & Troubleshooting
+
+<details>
+<summary><b>Q: How long does a session cookie last?</b></summary>
+Instagram session cookies typically remain valid for several months. If your workflow eventually fails due to an expired session, simply grab a fresh <code>sessionid</code> from your browser, re-run <code>session_generator.py</code>, and update your <code>IG_SESSION_SETTINGS</code> secret in GitHub.
+</details>
+
+<details>
+<summary><b>Q: Will updating the README trigger the workflow?</b></summary>
+No. The workflow only runs on the scheduled CRON timer or when you manually click "Run workflow".
+</details>
+
+<details>
+<summary><b>Q: Can I run this locally without GitHub Actions?</b></summary>
+Yes! Copy <code>.env.example</code> to <code>.env</code>, add your <code>IG_USERNAME</code> and <code>IG_SESSION_SETTINGS</code>, then run <code>python shuffle_bio.py</code>.
+</details>
